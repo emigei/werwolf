@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Werwolf Spielleiter Tool</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a2e; color: white; padding: 20px; }
+        .card { background: #16213e; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid #e94560; }
+        .dead { opacity: 0.5; text-decoration: line-through; border-left-color: #555; }
+        button { background: #e94560; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 5px; }
+        input, select { padding: 10px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+    <h1>🐺 Werwolf SL-Dashboard</h1>
+
+    <div id="setup">
+        <h3>Spieler hinzufügen</h3>
+        <input type="text" id="playerName" placeholder="Name des Spielers">
+        <select id="roleSelect">
+            <option value="Dorfbewohner">Dorfbewohner</option>
+            <option value="Werwolf">Werwolf</option>
+            <option value="Seherin">Seherin</option>
+            <option value="Hexe">Hexe</option>
+            <option value="Jäger">Jäger</option>
+            <option value="Amor">Amor</option>
+        </select>
+        <button onclick="addPlayer()">Hinzufügen</button>
+    </div>
+
+    <hr>
+
+    <div id="playerList">
+        <h3>Aktive Spieler</h3>
+        </div>
+
+    <script>
+        let players = [];
+
+        function addPlayer() {
+            const name = document.getElementById('playerName').value;
+            const role = document.getElementById('roleSelect').value;
+            if(!name) return;
+
+            const player = {
+                id: Date.now(),
+                name: name,
+                role: role,
+                isAlive: true,
+                special: "" // Hier könnte "verliebt" oder "vergiftet" stehen
+            };
+
+            players.push(player);
+            document.getElementById('playerName').value = "";
+            renderPlayers();
+        }
+
+        function toggleStatus(id) {
+            const player = players.find(p => p.id === id);
+            player.isAlive = !player.isAlive;
+            renderPlayers();
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('playerList');
+            list.innerHTML = '<h3>Aktive Spieler</h3>';
+            
+            players.forEach(p => {
+                const div = document.createElement('div');
+                div.className = `card ${p.isAlive ? '' : 'dead'}`;
+                div.innerHTML = `
+                    <strong>${p.name}</strong> - Rolle: ${p.role} 
+                    <br>
+                    <button onclick="toggleStatus(${p.id})">
+                        ${p.isAlive ? '💀 Eliminieren' : '💖 Wiederbeleben'}
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
